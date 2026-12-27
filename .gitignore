@@ -1,0 +1,11 @@
+target/
+keys/
+*.pem
+*.enc
+.env
+*.log
+.idea/
+.vscode/
+.settings/
+.classpath
+.project

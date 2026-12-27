@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: token-service
+  security:
+    oauth2:
+      authorizationserver:
+        client:
+          # One entry per service. To add an ACA member later, copy a block and change the values.
+          # Secrets come from the OpenShift Secret "aca-token-clients": {bcrypt}hash, or {noop}clear-text for a first test
+          citizen-service:
+            registration:
+              client-id: citizen-service
+              client-secret: ${CITIZEN_SERVICE_SECRET}
+              client-authentication-methods: client_secret_basic
+              authorization-grant-types: client_credentials
+              scopes: cache.encrypt, cache.decrypt
+            token:
+              access-token-time-to-live: 15m
+          assets-service:
+            registration:
+              client-id: assets-service
+              client-secret: ${ASSETS_SERVICE_SECRET}
+              client-authentication-methods: client_secret_basic
+              authorization-grant-types: client_credentials
+              scopes: cache.encrypt, cache.decrypt
+            token:
+              access-token-time-to-live: 15m
+          debts-service:
+            registration:
+              client-id: debts-service
+              client-secret: ${DEBTS_SERVICE_SECRET}
+              client-authentication-methods: client_secret_basic
+              authorization-grant-types: client_credentials
+              scopes: cache.encrypt, cache.decrypt
+            token:
+              access-token-time-to-live: 15m
+          users-service:
+            registration:
+              client-id: users-service
+              client-secret: ${USERS_SERVICE_SECRET}
+              client-authentication-methods: client_secret_basic
+              authorization-grant-types: client_credentials
+              scopes: cache.encrypt, cache.decrypt
+            token:
+              access-token-time-to-live: 15m
+
+aca:
+  token:
+    issuer: ${TOKEN_ISSUER:http://token-service:8080}
+  keys:   # file of the OpenShift Secret "aca-security-keys"
+    private-key: file:${KEYS_DIR:/etc/aca-keys}/private-key.pem
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true

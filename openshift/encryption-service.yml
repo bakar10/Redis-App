@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: encryption-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: encryption-service
+  template:
+    metadata:
+      labels:
+        app: encryption-service
+    spec:
+      containers:
+        - name: encryption-service
+          image: IMAGE_HERE   # the image your build pushes
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: keys
+              mountPath: /etc/aca-keys
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 30
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              memory: 768Mi
+      volumes:
+        - name: keys
+          secret:
+            secretName: aca-security-keys
+            items:
+              - key: private-key.pem
+                path: private-key.pem
+              - key: key-bundle.enc
+                path: key-bundle.enc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: encryption-service
+spec:
+  selector:
+    app: encryption-service
+  ports:
+    - port: 8080

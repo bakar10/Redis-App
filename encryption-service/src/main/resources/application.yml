@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: encryption-service
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${TOKEN_ISSUER:http://token-service:8080}
+          jwk-set-uri: ${TOKEN_JWKS_URI:http://token-service:8080/jwks}
+
+aca:
+  keys:   # files of the OpenShift Secret "aca-security-keys"
+    private-key: file:${KEYS_DIR:/etc/aca-keys}/private-key.pem
+    bundle: file:${KEYS_DIR:/etc/aca-keys}/key-bundle.enc
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
